@@ -43,6 +43,8 @@ Em **Campanhas Meta → Funil até o comercial**, o painel mostra por campanha/o
 
 Os dois cliques são registrados antes de abrir WhatsApp ou Calendly e continuam associados à mesma origem de campanha, sem enviar dados pessoais ou conteúdo da conversa ao painel.
 
+No Pixel da Meta, `Contact` mede o início do chat. `Lead` mede o primeiro clique comercial após a triagem, com `destination` igual a `whatsapp` ou `meeting`. O clique no calendário sinaliza interesse e a confirmação da reunião depende da agenda. Para comparar campanhas, use a mesma definição de `Lead` e a mesma janela de atribuição.
+
 No clique normal do WhatsApp, o chatbot também inclui um identificador técnico
 opaco no texto pré-preenchido. Consulte
 [`WHATSAPP_REFERENCE_ATTRIBUTION.md`](./WHATSAPP_REFERENCE_ATTRIBUTION.md) para
