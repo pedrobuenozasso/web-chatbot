@@ -30,9 +30,9 @@ test("define a experiência de atendimento Zasso", async () => {
   assert.match(translations, /Escriba su mensaje/);
   assert.doesNotMatch(page + layout, /codex-preview|Your site is taking shape/);
   assert.match(component, /Chatbot conversation started/);
-  assert.match(component, /Chatbot WhatsApp sales handoff/);
+  assert.match(component, /trackCommercialLead\("whatsapp"\)/);
   assert.match(component, /onClick=\{handleCommercialClick\}/);
-  assert.match(component, /Chatbot meeting scheduling/);
+  assert.match(component, /trackCommercialLead\("meeting"\)/);
   assert.match(component, /eventName: "commercial_click"/);
   assert.match(component, /\/api\/attribution\/whatsapp/);
   assert.match(component, /eventName: "meeting_click"/);
