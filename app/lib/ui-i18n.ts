@@ -82,7 +82,7 @@ export const UI_COPY: Record<UiLanguage, UiCopy> = {
 export function resolveUiLanguage(value?: string | null): UiLanguage | null {
   const language = String(value || "").toLocaleLowerCase();
   if (language.startsWith("pt-pt")) return "pt-PT";
-  if (language.startsWith("en")) return "en";
+  if (language === "em" || language.startsWith("en")) return "en";
   if (language.startsWith("de")) return "de";
   if (language.startsWith("fr")) return "fr";
   if (language.startsWith("es")) return "es";
