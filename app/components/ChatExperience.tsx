@@ -4,7 +4,7 @@ import { FormEvent, KeyboardEvent, MouseEvent, useEffect, useRef, useState } fro
 import Image from "next/image";
 import { detectUiLanguage, hasUiLanguage, normalizeUiLanguage, UI_COPY, type UiLanguage } from "../lib/ui-i18n";
 import { campaignAttributionFromBrowser, type CampaignAttribution } from "../lib/campaign-attribution";
-import { trackMetaPixelEvent } from "../lib/meta-pixel";
+import { createCommercialLeadTracker, trackMetaPixelEvent } from "../lib/meta-pixel";
 import { createWhatsAppClickTracker } from "../lib/google-analytics";
 
 type ChatMessage = {
@@ -117,6 +117,7 @@ export function ChatExperience() {
   const meetingUrl = withMeetingSummary(segment ? MEETING_URL_BY_SEGMENT[segment] : undefined, handoff?.summary);
   const attribution = useRef<CampaignAttribution | undefined>(undefined);
   const conversationStarted = useRef(false);
+  const commercialLeadTracker = useRef<ReturnType<typeof createCommercialLeadTracker> | null>(null);
   const googleWhatsAppTracker = useRef<ReturnType<typeof createWhatsAppClickTracker> | null>(null);
 
   useEffect(() => {
@@ -255,6 +256,12 @@ export function ChatExperience() {
     }
   }
 
+  function trackCommercialLead(destination: "whatsapp" | "meeting") {
+    if (!handoff?.url) return;
+    commercialLeadTracker.current ??= createCommercialLeadTracker();
+    commercialLeadTracker.current(destination, handoff.protocol);
+  }
+
   function handleCommercialClick(event: MouseEvent<HTMLAnchorElement>) {
     if (handoff?.url) {
       googleWhatsAppTracker.current ??= createWhatsAppClickTracker();
@@ -263,10 +270,7 @@ export function ChatExperience() {
         language,
       });
     }
-    trackMetaPixelEvent("Lead", {
-      content_name: "Chatbot WhatsApp sales handoff",
-      destination: "whatsapp",
-    });
+    trackCommercialLead("whatsapp");
 
     // Preserve the browser's native link behavior for modified clicks.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !handoff?.url) {
@@ -438,10 +442,7 @@ export function ChatExperience() {
                   rel="noreferrer"
                   aria-label={copy.meetingButton}
                   onClick={() => {
-                    trackMetaPixelEvent("Schedule", {
-                      content_name: "Chatbot meeting scheduling",
-                      ...(segment ? { segment: segment === "agro" ? "agro" : "urban" } : {}),
-                    });
+                    trackCommercialLead("meeting");
                     void fetch("/api/attribution", {
                       method: "POST", headers: { "content-type": "application/json" },
                       body: JSON.stringify({ eventName: "meeting_click", attribution: attribution.current }), keepalive: true,
